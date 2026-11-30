@@ -5,7 +5,7 @@ import LoginForm from "../LoginForm";
 import QrRead from "../QrcodeRead";
 const HomePage = () => {
   const [showQRCode, setQrCode] = useState(false);
-  const [dataQrCode, setDataQrCode] = useState({});
+  const [dataQrCode, setDataQrCode] = useState<{ qrToken?: string }>({});
   return (
     <Container>
       <Row className={styles.row}>

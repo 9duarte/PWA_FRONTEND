@@ -2,15 +2,31 @@ import { useForm } from "react-hook-form";
 import { Row } from "reactstrap";
 import { Navigate } from "react-router-dom";
 import { useEffect, useState } from "react";
+import isEmpty from "lodash/isEmpty";
 import styles from "./styles.module.scss";
 import { login } from "../../service/api/auth";
 
-const LoginForm = ({ title, role, data }) => {
-  const { register, handleSubmit } = useForm();
+export interface LoginFormProps {
+  title: string;
+  role: string;
+  data?: object;
+}
+
+interface LoginCredentials {
+  name: string;
+  password: string;
+}
+
+interface QrLoginData {
+  qrToken: string;
+}
+
+const LoginForm = ({ title, role, data }: LoginFormProps) => {
+  const { register, handleSubmit } = useForm<LoginCredentials>();
   const [isLogged, setLogged] = useState(false);
 
-  const authenticate = (data) => {
-    login(data)
+  const authenticate = (credentials: LoginCredentials | QrLoginData) => {
+    login(credentials)
       .then((response) => {
         if (response.auth) {
           setLogged(response.auth);
@@ -23,10 +39,18 @@ const LoginForm = ({ title, role, data }) => {
       });
   };
 
-  const onSubmit = (data) => authenticate(data);
+  const onSubmit = (credentials: LoginCredentials) => authenticate(credentials);
 
   useEffect(() => {
-    if (data?.qrToken) {
+    const hasQrData: boolean = !isEmpty(data);
+
+    if (
+      hasQrData &&
+      data &&
+      "qrToken" in data &&
+      typeof data.qrToken === "string" &&
+      data.qrToken
+    ) {
       authenticate({ qrToken: data.qrToken });
     }
   }, [data]);
@@ -48,7 +72,6 @@ const LoginForm = ({ title, role, data }) => {
             <label className={styles.label} htmlFor="name">Name:</label>
             <input
               id="name"
-              name="name"
               required
               {...register("name")}
             />
@@ -57,7 +80,6 @@ const LoginForm = ({ title, role, data }) => {
             <label className={styles.label} htmlFor="password">Password:</label>
             <input
               id="password"
-              name="password"
               type="password"
               required
               {...register("password")}
